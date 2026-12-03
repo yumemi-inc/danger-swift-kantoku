@@ -37,15 +37,14 @@ extension DocumentLocation {
         
     }
     
-    private func regularRelativeFilePath(of relativeFilePath: Substring) -> Substring {
+    private func regularRelativeFilePath(of relativeFilePath: String) -> String? {
         
         guard !relativeFilePath.contains(":") && !relativeFilePath.hasPrefix("//") else {
-            assertionFailure("Unconfirmed baes relative file path pattern: \(relativeFilePath)")
-            return relativeFilePath
+            return nil
         }
         
         if relativeFilePath.hasPrefix("/") {
-            return relativeFilePath.dropFirst()
+            return String(relativeFilePath.dropFirst())
             
         } else {
             return relativeFilePath
@@ -91,10 +90,12 @@ extension DocumentLocation {
         }
         
         let relativePath = absoluteFilePath.dropFirst(baseFilePath.count)
-        let regularRelativePath = regularRelativeFilePath(of: relativePath)
-        let result = extractingQueries(from: regularRelativePath)
+        let (filePath, queries) = extractingQueries(from: relativePath)
+        guard let regularFilePath = regularRelativeFilePath(of: filePath) else {
+            return (url, nil)
+        }
         
-        return result
+        return (regularFilePath, queries)
         
     }
     

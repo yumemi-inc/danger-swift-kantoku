@@ -22,7 +22,7 @@ extension DocumentLocation {
 
 extension DocumentLocation {
     
-    private func regularAbsoluteFilePath(of absoluteFilePath: String) -> String {
+    private func regularAbsoluteFilePath(of absoluteFilePath: String) -> String? {
         
         if absoluteFilePath.hasPrefix("file:///") {
             return absoluteFilePath
@@ -31,21 +31,19 @@ extension DocumentLocation {
             return "file://\(absoluteFilePath)"
             
         } else {
-            assertionFailure("Unconfirmed baes absolute file path pattern: \(absoluteFilePath)")
-            return absoluteFilePath
+            return nil
         }
         
     }
     
-    private func regularRelativeFilePath(of relativeFilePath: Substring) -> Substring {
+    private func regularRelativeFilePath(of relativeFilePath: String) -> String? {
         
         guard !relativeFilePath.contains(":") && !relativeFilePath.hasPrefix("//") else {
-            assertionFailure("Unconfirmed baes relative file path pattern: \(relativeFilePath)")
-            return relativeFilePath
+            return nil
         }
         
         if relativeFilePath.hasPrefix("/") {
-            return relativeFilePath.dropFirst()
+            return String(relativeFilePath.dropFirst())
             
         } else {
             return relativeFilePath
@@ -79,10 +77,13 @@ extension DocumentLocation {
         
     }
     
-    func relativePath(against baseFilePath: String) -> (filePath: String, queries: FileQueries?) {
+    /// Returns `nil` when the location has an unrecognized format.
+    func relativePath(against baseFilePath: String) -> (filePath: String, queries: FileQueries?)? {
         
-        let absoluteFilePath = regularAbsoluteFilePath(of: url)
-        let baseFilePath = regularAbsoluteFilePath(of: baseFilePath)
+        guard let absoluteFilePath = regularAbsoluteFilePath(of: url),
+              let baseFilePath = regularAbsoluteFilePath(of: baseFilePath) else {
+            return nil
+        }
         guard absoluteFilePath.hasPrefix(baseFilePath) else {
             // The given file is outside of the repository.
             // This may happen when DerivedData path setting is not Relative.
@@ -91,10 +92,12 @@ extension DocumentLocation {
         }
         
         let relativePath = absoluteFilePath.dropFirst(baseFilePath.count)
-        let regularRelativePath = regularRelativeFilePath(of: relativePath)
-        let result = extractingQueries(from: regularRelativePath)
+        let (filePath, queries) = extractingQueries(from: relativePath)
+        guard let regularFilePath = regularRelativeFilePath(of: filePath) else {
+            return nil
+        }
         
-        return result
+        return (regularFilePath, queries)
         
     }
     

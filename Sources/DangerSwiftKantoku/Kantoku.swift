@@ -167,7 +167,7 @@ extension XCResultParsingConfiguration.CodeCoverageRequirement {
 
 extension Kantoku {
 
-    private func summaries<T: PostableIssueSummary>(of summaries: [T], filteredBy fileType: XCResultParsingConfiguration.ReportingFileType) -> [T] {
+    func summaries<T: PostableIssueSummary>(of summaries: [T], filteredBy fileType: XCResultParsingConfiguration.ReportingFileType) -> [T] {
 
         let filteringPredicate: (XCResultParsingConfiguration.RelativeFilePath) -> Bool
 
@@ -183,10 +183,11 @@ extension Kantoku {
         }
 
         return summaries.filter { summary in
-            guard let relativePath = summary.documentLocation?.relativePath(against: workingDirectoryPath) else {
+            guard let documentLocation = summary.documentLocation else {
                 return false
             }
-            return filteringPredicate(relativePath.filePath)
+            let filePath = documentLocation.relativePath(against: workingDirectoryPath)?.filePath ?? documentLocation.url
+            return filteringPredicate(filePath)
         }
 
     }

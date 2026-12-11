@@ -77,7 +77,7 @@ extension DocumentLocation {
         
     }
     
-    /// Returns `nil` when the location has an unrecognized format, so that callers can skip it instead of crashing.
+    /// Returns `nil` when the location has an unrecognized format.
     func relativePath(against baseFilePath: String) -> (filePath: String, queries: FileQueries?)? {
         
         guard let absoluteFilePath = regularAbsoluteFilePath(of: url),

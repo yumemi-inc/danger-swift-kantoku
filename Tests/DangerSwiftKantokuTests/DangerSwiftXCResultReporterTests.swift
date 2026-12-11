@@ -59,4 +59,27 @@ final class DangerSwiftKantokuTests: XCTestCase {
         XCTAssertEqual(normalWarnings, ["warning with unrecognized location"])
         XCTAssertTrue(inlineWarnings.isEmpty)
     }
+
+    func test_unrecognizedLocation_excludedByModifiedAndCreatedFiles() {
+        let kantoku = Kantoku(
+            workingDirectoryPath: "/Users/me/sample",
+            modifiedFiles: ["Main/App.swift"],
+            createdFiles: [],
+            markdownCommentExecutor: { _ in },
+            inlineCommentExecutor: { _, _, _ in },
+            normalCommentExecutor: { _ in },
+            inlineWarningExecutor: { _, _, _ in },
+            normalWarningExecutor: { _ in },
+            inlineFailureExecutor: { _, _, _ in },
+            normalFailureExecutor: { _ in }
+        )
+
+        let summaries = [
+            StubIssueSummary(issueMessage: "unrecognized", documentLocation: makeLocation(url: "file:///Users/me/sample/Foo:Bar.swift")),
+            StubIssueSummary(issueMessage: "modified", documentLocation: makeLocation(url: "file:///Users/me/sample/Main/App.swift"))
+        ]
+
+        let filtered = kantoku.summaries(of: summaries, filteredBy: .modifiedAndCreatedFiles)
+        XCTAssertEqual(filtered.map(\.issueMessage), ["modified"])
+    }
 }
